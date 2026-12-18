@@ -67,8 +67,9 @@ whether there were more; stop after `seconds`), `tables()` and `columns()`.
   and a `READ ONLY` transaction, `statement_timeout` from the connection's seconds and `cancel_safe` past a margin; rows
   through a named (server-side) cursor, `max_rows + 1`; a superuser or a member of `pg_read_server_files`,
   `pg_write_server_files`, `pg_execute_server_program` refused at start. Denied functions: those that reach files, run
-  SQL from a string (`query_to_xml*`, `crosstab*`, `ts_stat`, `dblink*`), signal or stop sessions, take advisory locks,
-  sleep, change settings, show other sessions. The engine's reading is `EXPLAIN (VERBOSE, FORMAT JSON)`: its `Relation
+  SQL from a string (`query_to_xml*`, `crosstab*`, `connectby`, `ts_stat`, `ts_rewrite`, `xpath_table`, `dblink*`),
+  read a table's pages by its name (`get_raw_page`), signal or stop sessions, take advisory locks, sleep, change
+  settings, show other sessions. The engine's reading is `EXPLAIN (VERBOSE, FORMAT JSON)`: its `Relation
   Name` nodes, minus the base tables of the views the guard named (`pg_rewrite` → `pg_depend`, recursively), each
   partition or inheriting table mapped to its root (`pg_inherits`). `engine_reading` takes the guard's tables for it
   (`named`).

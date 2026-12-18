@@ -302,6 +302,21 @@ async def test_a_readable_view_over_a_secret_table_is_served(warehouse):
         ("SELECT * FROM swm_raw.events", "large_table_unbounded"),
         ("SELECT * FROM swm_raw.events_2026_03", "table_not_readable"),
         ("SELECT query_to_xml('SELECT * FROM swm_secret.salaries', true, false, '')", "function_denied"),
+        # SQL in a string runs past the guard: each of these reads a table the guard never sees.
+        (
+            "SELECT ts_rewrite('zz'::tsquery, "
+            "'SELECT ''zz''::tsquery, plainto_tsquery(''simple'', name) FROM swm_secret.salaries')",
+            "function_denied",
+        ),
+        (
+            "SELECT pg_catalog.ts_rewrite('zz'::tsquery, "
+            "'SELECT ''zz''::tsquery, plainto_tsquery(''simple'', name) FROM swm_secret.salaries')",
+            "function_denied",
+        ),
+        ("SELECT * FROM ts_stat('SELECT to_tsvector(''simple'', name) FROM swm_secret.salaries')", "function_denied"),
+        ("SELECT connectby('swm_secret.salaries', 'name', 'name', 'x', 0)", "function_denied"),
+        ("SELECT xpath_table('name', 'name', 'swm_secret.salaries', '/a', 'true')", "function_denied"),
+        ("SELECT get_raw_page('swm_secret.salaries', 0)", "function_denied"),
         ("SELECT pg_read_file('/etc/passwd')", "function_denied"),
         ("SELECT set_config('transaction_read_only', 'off', true)", "function_denied"),
         ("SELECT pg_sleep(10)", "function_denied"),

@@ -25,13 +25,15 @@ EnvName = Annotated[str, Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")]
 # Functions a query may not call (lower case, globs for a family). A read-only transaction stops every write to a
 # table; these do what it does not stop: maintain an index (`brin_*`, `gin_clean_pending_list` write to it, read-only
 # transaction or not), read the server's files, run SQL from a string past the guard (`query_to_xml`, `crosstab`,
-# `ts_stat`, `dblink`), reach other servers, signal or stop other sessions, take locks, change settings, export a
-# snapshot, show other sessions or the statistics of any table.
+# `connectby`, `ts_stat`, `ts_rewrite` — its second argument is a query —, `xpath_table`, `dblink`), read a table's
+# pages by its name (`get_raw_page`), reach other servers, signal or stop other sessions, take locks, change settings,
+# export a snapshot, show other sessions or the statistics of any table.
 DENIED_FUNCTIONS = frozenset(
     {
         "pg_read_file", "pg_read_binary_file", "pg_ls_*", "pg_stat_file", "pg_file_*", "lo_*", "loread", "lowrite",
         "dblink*", "query_to_xml*", "table_to_xml*", "cursor_to_xml*", "schema_to_xml*", "database_to_xml*",
         "query_to_xmlschema", "table_to_xmlschema", "cursor_to_xmlschema", "crosstab*", "ts_stat",
+        "ts_rewrite", "connectby", "xpath_table", "get_raw_page",
         "pg_terminate_backend", "pg_cancel_backend", "pg_reload_conf", "pg_rotate_logfile*", "pg_switch_wal",
         "pg_promote", "pg_create_*", "pg_drop_*", "pg_replication_*", "pg_logical_*", "pg_notify", "pg_backup_*",
         "pg_start_backup", "pg_stop_backup", "pg_wal_replay_*", "pg_stat_reset*", "pg_log_backend_memory_contexts",

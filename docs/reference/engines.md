@@ -157,8 +157,9 @@ default made read-only too, from its first statement — so no table, sequence o
 that writes, even as a user allowed to. What a read-only transaction does not stop, the guard refuses by name: the
 functions that maintain an index (`brin_summarize_new_values`, `gin_clean_pending_list`, … — they write to it in a
 read-only transaction too), read the server's files (`pg_read_file`, `lo_import`, …), run SQL from a string past the
-guard (`query_to_xml`, `crosstab`, `ts_stat`, `dblink`), signal or stop other sessions, take locks, sleep, change a
-setting (`set_config`), export a snapshot, or show other sessions and the statistics of any table (`pg_stat_get_*`).
+guard (`query_to_xml`, `crosstab`, `connectby`, `ts_stat`, `ts_rewrite`, `xpath_table`, `dblink`), read a table's pages
+by its name (`get_raw_page`), signal or stop other sessions, take locks, sleep, change a setting (`set_config`), export
+a snapshot, or show other sessions and the statistics of any table (`pg_stat_get_*`).
 
 **The user.** The server stops at start for a superuser; for a member of `pg_read_server_files`,
 `pg_write_server_files` or `pg_execute_server_program` — they reach the server's files and programs; and for a user

@@ -2,16 +2,14 @@
 
 > Rewritten entirely at the end of every session by `/close`. Don't append. Under 100 lines.
 
-**Updated:** 27 November 2026.
+**Updated:** 18 December 2026.
 
-**0.12.0 (committed, not yet released — no tag): `export_query`.** A person who needs the rows themselves (ten thousand of them
-for a calculation of their own) cannot have them through an agent: every row of a `run_query` answer enters its context,
-so the answer is capped (rows, 40,000 characters). `export_query` runs the same guarded query, writes ALL rows to a
-CSV file in S3-compatible storage (or a folder) and answers a signed link, the size and a five-row preview — never the
-rows. Offered only with `exports:` in the configuration; refused, never cut, over its row/size limit; text cells that a
-spreadsheet would run as formulas are quoted. 871 tests pass; two mutations (the quoting, the refusal) fail their tests.
-What an installation must provide: a private bucket with a put-only credential, egress to it, a lifecycle rule. The
-tag `v0.12.0` (PyPI + GHCR) is the author's to push.
+**0.12.2 (committed, not yet released — no tag): a security fix for PostgreSQL.** Reported privately against 0.12.1:
+`ts_rewrite`'s second argument is a query PostgreSQL runs, so the guard never saw the table it read — with a user
+granted more than `readable`, a query read any table (a secret table's value came back, on PostgreSQL 18). Now refused
+by name, with `connectby`, `xpath_table` (SQL from a string) and `get_raw_page` (a table's pages by its name). Only
+PostgreSQL connections were open to it. The tag `v0.12.2` (PyPI + GHCR) is the author's to push. 0.12.0 and 0.12.1
+are released.
 
 **Released: 0.6.0 – 0.9.0** (PyPI, GHCR, the site). **0.8.1** (2026-10-26): a `GET` of the MCP endpoint answered `405`
 at once — an installation's MCP gateway waited on the empty stream the SDK held open, and hung the whole route for
@@ -43,6 +41,10 @@ the author, the self-check at start remains.
 
 ## How it was verified
 
+- 0.12.2: the new refusal tests fail without the fix (4 of them: the others were refused already) and pass with it; the
+  name held against upper case, quotes, a schema, a comment before the parenthesis, a CTE, `WHERE` and `ORDER BY`;
+  774 tests pass on a throwaway PostgreSQL 18 (no Docker here: 107 skipped, ClickHouse and MySQL; its trust login
+  fails `test_a_wrong_password_is_named_never_repeated` with or without the change). CI runs them all.
 - 0.9.0: 837 tests pass, none skipped (ClickHouse 25.8 and 22.11, PostgreSQL 17, MySQL 8.4 in containers), rebased on
   0.8.1; ruff clean; the site builds; 12 mutations, all caught (a text measured by its JSON length — a re-read found
   it, fixed); CI, PyPI, GHCR and the site green.
@@ -83,8 +85,9 @@ Not changed: `list_datasets`, the Ossie wrapper of a field's own metadata.
 
 ## What the author needs to do
 
-1. Decide item 4 of the next step; whether `instructions_in_run_query` should be on by default.
-2. For the container tests locally, Docker running.
+1. Turn on private vulnerability reporting (Settings → Security): the 0.12.1 report came by email for want of it.
+2. Decide item 4 of the next step; whether `instructions_in_run_query` should be on by default.
+3. For the container tests locally, Docker running.
 
 ## Don't
 
